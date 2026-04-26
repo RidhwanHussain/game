@@ -8,6 +8,7 @@
 class Spaceship : public GameObject
 {
 public:
+	// A small vessel for a turbulent, painted sky.
 	Spaceship();
 	Spaceship(GLVector3f p, GLVector3f v, GLVector3f a, GLfloat h, GLfloat r);
 	Spaceship(const Spaceship& s);
@@ -16,23 +17,28 @@ public:
 	virtual void Update(int t);
 	virtual void Render(void);
 
-	virtual void Thrust(float t);
-	virtual void Rotate(float r);
+	virtual void Thrust(float thrust_force);
+	virtual void Rotate(float spin_rate);
 	virtual void Shoot(void);
+	void SetWeaponUpgradeEnabled(bool enabled) { mMultiShotEnabled = enabled; }
+	void SetInvulnerable(bool invulnerable) { mShielded = invulnerable; }
+	bool IsInvulnerable() const { return mShielded; }
 
-	void SetSpaceshipShape(shared_ptr<Shape> spaceship_shape) { mSpaceshipShape = spaceship_shape; }
-	void SetThrusterShape(shared_ptr<Shape> thruster_shape) { mThrusterShape = thruster_shape; }
-	void SetBulletShape(shared_ptr<Shape> bullet_shape) { mBulletShape = bullet_shape; }
+	void SetSpaceshipShape(shared_ptr<Shape> spaceship_shape) { mHullShape = spaceship_shape; }
+	void SetThrusterShape(shared_ptr<Shape> thruster_shape) { mThrusterFlameShape = thruster_shape; }
+	void SetBulletShape(shared_ptr<Shape> bullet_shape) { mProjectileShape = bullet_shape; }
 
 	bool CollisionTest(shared_ptr<GameObject> o);
-	void OnCollision(const GameObjectList &objects);
+	void OnCollision(const GameObjectList& objects);
 
 private:
-	float mThrust;
+	float mThrustForce;
+	bool mMultiShotEnabled;
+	bool mShielded;
 
-	shared_ptr<Shape> mSpaceshipShape;
-	shared_ptr<Shape> mThrusterShape;
-	shared_ptr<Shape> mBulletShape;
+	shared_ptr<Shape> mHullShape;
+	shared_ptr<Shape> mThrusterFlameShape;
+	shared_ptr<Shape> mProjectileShape;
 };
 
 #endif
