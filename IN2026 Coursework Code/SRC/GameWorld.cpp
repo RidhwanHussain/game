@@ -99,6 +99,17 @@ void GameWorld::RemoveObject(shared_ptr<GameObject> ptr)
 	FireObjectRemoved(ptr);
 }
 
+/** Remove all game objects from the world. */
+void GameWorld::ClearObjects()
+{
+	while (!mGameObjects.empty())
+	{
+		shared_ptr<GameObject> object = mGameObjects.front();
+		RemoveObject(object);
+	}
+	mGameObjectsToRemove.clear();
+}
+
 /** Inform all listeners of world update. */
 void GameWorld::FireWorldUpdated()
 {
@@ -180,6 +191,8 @@ void GameWorld::UpdateCollisions(int t)
 			if (object2 != object1) {
 				if (object1->CollisionTest(object2)) {
 					collisions1.push_back(object2);
+				}
+				if (object2->CollisionTest(object1)) {
 					collisions2.push_back(object1);
 				}
 			}
