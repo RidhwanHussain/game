@@ -11,8 +11,13 @@
 class ScoreKeeper : public IGameWorldListener
 {
 public:
-	ScoreKeeper() { mScore = 0; }
+	// Keeps count as asteroids break apart.
+	ScoreKeeper() { mCurrentScore = 0; mPointsPerAsteroid = 10; }
 	virtual ~ScoreKeeper() {}
+
+	void Reset() { mCurrentScore = 0; BroadcastScoreChanged(); }
+	int GetScore() const { return mCurrentScore; }
+	void SetPointsPerAsteroid(int points) { mPointsPerAsteroid = points; }
 
 	void OnWorldUpdated(GameWorld* world) {}
 	void OnObjectAdded(GameWorld* world, shared_ptr<GameObject> object) {}
@@ -20,30 +25,35 @@ public:
 	void OnObjectRemoved(GameWorld* world, shared_ptr<GameObject> object)
 	{
 		if (object->GetType() == GameObjectType("Asteroid")) {
- 			mScore += 10;
-			FireScoreChanged();
+			mCurrentScore += mPointsPerAsteroid;
+			BroadcastScoreChanged();
 		}
 	}
 
 	void AddListener(shared_ptr<IScoreListener> listener)
 	{
-		mListeners.push_back(listener);
+		for (ScoreListenerList::const_iterator it = mScoreListeners.begin(); it != mScoreListeners.end(); ++it)
+		{
+			if ((*it).get() == listener.get()) return;
+		}
+		mScoreListeners.push_back(listener);
 	}
 
-	void FireScoreChanged()
+	void BroadcastScoreChanged()
 	{
-		// Send message to all listeners
-		for (ScoreListenerList::iterator lit = mListeners.begin(); lit != mListeners.end(); ++lit) {
-			(*lit)->OnScoreChanged(mScore);
+		// Broadcast score updates to listeners.
+		for (ScoreListenerList::const_iterator lit = mScoreListeners.begin(); lit != mScoreListeners.end(); ++lit) {
+			if (lit->get() != NULL) (*lit)->OnScoreChanged(mCurrentScore);
 		}
 	}
 
 private:
-	int mScore;
+	int mCurrentScore;
+	int mPointsPerAsteroid;
 
 	typedef std::list< shared_ptr<IScoreListener> > ScoreListenerList;
 
-	ScoreListenerList mListeners;
+	ScoreListenerList mScoreListeners;
 };
 
 #endif
